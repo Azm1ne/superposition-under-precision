@@ -1,0 +1,5 @@
+E1 lr 0.0003, commit ae54b5b70702c0d503361e15a88c64ef82c20802; E2 commit 22a34cc
+T cells 4, N cells 396
+median rel (QAT - PTQ+refit)/PTQ+refit: T +1.447, N +0.241; T cells with rel < 0: 0/4
+verdict: not supported (STE artifact)
+E2 PTQ labels in T cells (instances): {'extra not learned': 0, 'extra dedicated, drops one': 0, 'extra antipodal with one': 31, '1,2 antipodal, extra dedicated': 8, 'all three joint': 1}
