@@ -12,7 +12,7 @@ SLOT_WAIT_MAX = 9 * 3600  # give up waiting for a slot after this long
 UNKNOWN_MAX = 20          # consecutive unrecognised statuses before bailing
 
 REPO = Path(__file__).resolve().parents[1]
-EMBED = ["tms.py", "quantlib.py", "metrics.py", "e0.py", "e1.py"]
+EMBED = ["tms.py", "quantlib.py", "metrics.py", "e0.py", "e1.py", "e5.py"]
 KAGGLE = str(REPO / ".venv/bin/kaggle")
 
 

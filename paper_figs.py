@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
-from matplotlib.patches import FancyBboxPatch, Circle
+from matplotlib.patches import FancyBboxPatch, Circle, Rectangle
 import e4
 import lattice
 import metrics as M
@@ -23,7 +23,7 @@ from e0_plot import phase_cells
 # --- style: one block for every figure -----------------------------------------------------
 # IEEEtran conference: \textwidth = 516 pt = 7.14 in, \columnwidth = 252 pt = 3.49 in.
 TEXT, COL = 7.14, 3.49
-FS, FS_SMALL = 8, 8   # 8 pt everywhere, as in the accepted OS paper (CSDE 2026) figures
+FS, FS_SMALL = 8, 8   # 8 pt everywhere
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": ["Liberation Sans", "DejaVu Sans"],
     "mathtext.fontset": "dejavusans",
@@ -76,15 +76,15 @@ def arrow(ax, a, b, color=MUTE):
 
 
 # --- schematics ----------------------------------------------------------------------------
-VERDICTS = [  # (hypothesis, plain statement, result, tag); numbers from STATE.md claims ledger. Order = Section V.
+VERDICTS = [  # (hypothesis, plain statement, result, tag); numbers from results/e4 and the paper. Order = H1-H7.
+    ("H1", "Fewer levels shift the onset of superposition", "pooled test over 4 seeds is not resolved", "unresolved"),
+    ("H2", "Per-tensor ternary keeps 4 features as a cross or X", "6 of 6 seeds", "holds"),
     ("H3", "Per feature: the pentagon returns at INT3", "QAT 5 of 6 seeds, PTQ 6 of 6", "holds"),
     ("H3", "Per tensor: it returns at INT4, equal lengths", "QAT 2 of 6, PTQ 6 of 6 (angles only: 6, 5)", "mixed"),
-    ("H2", "Per-tensor ternary keeps 4 features as a cross or X", "6 of 6 seeds", "holds"),
-    ("H7", "Ternary shrinks where 2 features share 1 dim", "3 of 3 seeds", "holds"),
     ("H4", "Binary catches up with ternary when sparse", "the gap grows instead, 4 of 4 seeds", "fails"),
-    ("H1", "Fewer levels shift the onset of superposition", "pooled test over 4 seeds is not resolved", "unresolved"),
-    ("H6", "Quantized training beats PTQ when sparse", "ternary: yes; per-tensor INT3, INT4: reversed", "mixed"),
     ("H5", "PTQ removes the least important features first", "absmax: yes; ternary, binary: reversed", "fails"),
+    ("H6", "Quantized training beats PTQ when sparse", "ternary: yes; per-tensor INT3, INT4: reversed", "mixed"),
+    ("H7", "Ternary shrinks where 2 features share 1 dim", "3 of 3 seeds", "holds"),
 ]
 
 
@@ -112,36 +112,45 @@ def pipeline():
             ax.add_patch(Circle((x, y), 0.032, fc="white", ec=c, lw=0.7, zorder=3))
     ax.text(0.46, 1.4, "$n$ features\ninto $m < n$\ndimensions", ha="center", va="top", fontsize=FS_SMALL,
             color=INK, linespacing=1.05)
-    # quantizers: levels per weight, drawn as dots on a line
-    ax.text(0.0, 0.86, "8 quantizers", fontsize=FS_SMALL, color=INK, weight="bold", va="center")
-    for i, (name, k) in enumerate((("binary", 2), ("ternary", 3), ("INT-$b$", 7))):
-        y = 0.71 - 0.14 * i
-        ax.text(0.0, y, name, fontsize=FS_SMALL, color=DARK, va="center")
-        xs = np.linspace(0.5, 0.9, k)
-        ax.plot([0.47, 0.93], [y, y], color=FAINT, lw=0.6)
-        ax.plot(xs, np.full(k, y), "o", color=BLUE, ms=2.4, mec="white", mew=0.4)
-    ax.text(0.0, 0.15, "one scale per matrix\nor per feature", fontsize=FS_SMALL, color=DARK, va="center",
-            linespacing=1.05)
-    # the three models (FP32, QAT, PTQ)
-    box(ax, (1.08, 1.37), 0.68, 0.56, "train\nnormally\n(FP32)")
-    box(ax, (1.92, 1.72), 0.98, 0.56, "train with\nquantized\nweights (QAT)")
-    box(ax, (1.92, 1.02), 0.98, 0.56, "quantize\nafter training\n(PTQ)")
-    arrow(ax, (0.92, 1.65), (1.08, 1.65))
-    arrow(ax, (1.76, 1.75), (1.92, 2.0)); arrow(ax, (1.76, 1.55), (1.92, 1.3))
+    # quantizers: the 8 named, and the two scale rules drawn on a 2 x 5 weight matrix (a column = one feature).
+    # Blue alpha ramp (figures4papers: same hue, varying alpha) = one shade per scale, so it reads in greyscale.
+    ax.text(0.0, 0.95, "8 quantizers", fontsize=FS_SMALL, color=INK, weight="bold", va="top")
+    ax.text(0.0, 0.725, "binary, ternary,\nINT2, 3, 4, 5, 6, 8", fontsize=FS_SMALL, color=DARK, va="center", linespacing=1.0)
+    cw, ch, yt, yf = 0.124, 0.09, 0.36, 0.14   # matrix cell; bottom of the per-tensor and per-feature icons
+    ax.text(0.0, 0.058, "$s$ = scale of the levels", fontsize=FS_SMALL, color=DARK, va="center")
+    ax.add_patch(Rectangle((0, yt), 5 * cw, 2 * ch, fc=BLUE, alpha=0.35, ec="none"))   # per tensor: 1 block, 1 scale
+    ax.text(2.5 * cw, yt + ch, "$s$", ha="center", va="center", fontsize=FS_SMALL, color=INK)
+    for j, a in enumerate((0.2, 0.5, 0.3, 0.6, 0.4)):   # per feature: 5 columns, 5 scales
+        ax.add_patch(Rectangle((j * cw + 0.006, yf), cw - 0.012, 2 * ch, fc=BLUE, alpha=a, ec="none"))
+        ax.text((j + 0.5) * cw, yf + ch, "$s$", ha="center", va="center", fontsize=FS_SMALL, color=INK)
+    for y0 in (yt, yf):   # faint cell grid, so both read as the same 2 x 5 matrix
+        ax.plot([0, 5 * cw], [y0 + ch] * 2, color="white", lw=0.5)
+    for j in range(1, 5):
+        ax.plot([j * cw] * 2, [yt, yt + 2 * ch], color="white", lw=0.5)
+    for y0, rule, note in ((yt, "per tensor", "one $s$ for all"), (yf, "per feature", "one $s$ each")):
+        ax.text(0.72, y0 + ch + 0.035, rule, fontsize=FS_SMALL, color=DARK, va="center")
+        ax.text(0.72, y0 + ch - 0.06, note, fontsize=FS_SMALL, color=MUTE, va="center")
+    # the three models: FP32 and QAT both start from the toy model (QAT is NOT trained from the FP32 weights:
+    # e1.py calls tms.train without init); PTQ quantizes the FP32 model
+    box(ax, (1.04, 1.02), 0.86, 0.56, "train with\nfull precision\n32-bits (FP32)")
+    box(ax, (2.04, 1.72), 0.86, 0.56, "train with\nquantized\nweights (QAT)")
+    box(ax, (2.04, 1.02), 0.86, 0.56, "quantize\nafter training\n(PTQ)")
+    arrow(ax, (0.92, 1.3), (1.04, 1.3)); arrow(ax, (1.9, 1.3), (2.04, 1.3))
+    arrow(ax, (0.92, 2.0), (2.04, 2.0))
     # the lattice prediction: no training (blue = the key idea), with the 8 ternary directions drawn
-    box(ax, (1.08, 0.1), 1.82, 0.7, "", BLUE)
-    ax.text(1.16, 0.45, "predict from\ngeometry alone,\nno training", va="center", fontsize=FS_SMALL, color=INK,
-            linespacing=1.05)
-    cx, cy = 2.5, 0.58
+    box(ax, (1.5, 0.1), 1.4, 0.7, "", BLUE)
+    ax.text(1.58, 0.45, "predictions\nonly from\ngeometry\nwithout any\ntraining", va="center", fontsize=FS_SMALL,
+            color=INK, linespacing=1.05)
+    cx, cy = 2.53, 0.58
     for t in np.radians(45 * np.arange(8)):
         x, y = cx + 0.15 * np.cos(t), cy + 0.15 * np.sin(t)
         ax.plot([cx, x], [cy, y], color=BLUE, lw=0.7)
         ax.add_patch(Circle((x, y), 0.024, fc=BLUE, ec="none", zorder=3))
     ax.text(cx, 0.36, "ternary: only\n8 directions", ha="center", va="top", fontsize=FS_SMALL, color=BLUE,
             linespacing=1.05)
-    # score: every rule written before its data
+    # score: "written", not "fixed before the data": the pooled H1 rule and the H6 rule came after part of theirs
     box(ax, (3.04, 0.62), 0.5, 1.66, "", RED)
-    ax.text(3.29, 1.45, "score\nwith\nrules\nfixed\nbefore\nthe\ndata", ha="center", va="center",
+    ax.text(3.29, 1.45, "score\nwith\nwritten\nrules", ha="center", va="center",
             fontsize=FS_SMALL, color=RED, linespacing=1.1)
     arrow(ax, (2.9, 2.0), (3.04, 2.0)); arrow(ax, (2.9, 1.3), (3.04, 1.3))
     ax.annotate("", (3.29, 0.62), (2.9, 0.45), arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=1.0,
