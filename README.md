@@ -97,7 +97,7 @@ A seed counts as passing when it meets the rule. Unless noted, each arm uses the
 |:---:|:---|:---:|
 | **H1** | Onset = largest density from which the median model stays superposed at every sparser density. Rank correlation of onset with the number of levels, INT2 to INT8. Resolved only if both measures (represented features > $m$; D* < 0.95) have 95 % intervals on the same side of zero, and none on the other side | 20 → 5 |
 | **H2** | At least half of the instances at density 0.05 represent exactly 4 features, along the axes (cross) or the diagonals (X) | 5 → 2 |
-| **H3** | The smallest INT-$b$ at which at least half of the instances at density 0.05 form a pentagon equals the lattice prediction | 5 → 2 |
+| **H3** | The smallest INT-*b* at which at least half of the instances at density 0.05 form a pentagon equals the lattice prediction | 5 → 2 |
 | **H4** | Binary loss exceeds ternary loss on dense inputs, and the relative gap is smaller at density ≈ 0.05 | 20 → 5 |
 | **H5** | The rate at which PTQ loses a feature correlates positively with its importance rank (0 = most important), per-tensor, at INT3, INT2 and ternary | 20 → 5 |
 | **H6** | Rank correlation of density with the relative loss gap Δ is negative; arms where QAT loses at every density do not count as support | 5 → 2<br>20 → 5<br>400 → 30 |
@@ -114,7 +114,7 @@ A seed counts as passing when it meets the rule. Unless noted, each arm uses the
 <p align="center"><sub><b>Allowed directions and trained models.</b> (a) Ternary weights allow 8 directions, so the best
 pentagon is 27° off. INT3 per-feature allows 24 and comes within 4.6°. (b) The best QAT model for each quantizer.</sub></p>
 
-The precision $b^*$ is the smallest INT-$b$ at which at least half of the 20 instances form a pentagon (feature density
+The precision $b^*$ is the smallest INT-*b* at which at least half of the 20 instances form a pentagon (feature density
 0.05). In brackets: the pentagon fraction at the predicted precision. Bold marks a match with the prediction.
 
 | Scale and test | Predicted | Method | Seed 2 | Seed 7 | Seed 11 | Seed 13 | Seed 17 | Seed 19 | Match |
@@ -257,7 +257,7 @@ $\lVert \hat W_i \rVert \gt 0.5$.
 
 | Quantizer | $\hat w$ | Scale | Levels |
 |:---|:---|:---|:---:|
-| INT-$b$ | $s \cdot \mathrm{clip}(\mathrm{round}(w/s), -L, L)$, with $L = 2^{b-1}-1$ | $s = \max \lvert w \rvert / L$ | $2L+1$ |
+| INT-*b* | $s \cdot \mathrm{clip}(\mathrm{round}(w/s), -L, L)$, with $L = 2^{b-1}-1$ | $s = \max \lvert w \rvert / L$ | $2L+1$ |
 | Ternary | $\gamma \cdot \mathrm{clip}(\mathrm{round}(w/\gamma), -1, 1)$ | $\gamma = \mathrm{mean} \lvert w \rvert$ | 3 |
 | Binary | $\beta \cdot \mathrm{sign}(w - \bar w)$; per-feature without centring | $\beta = \mathrm{mean} \lvert w \rvert$ | 2 |
 
