@@ -81,10 +81,10 @@ VERDICTS = [  # (hypothesis, plain statement, result, tag); numbers from results
     ("H2", "Per-tensor ternary keeps 4 features as a cross or X", "6 of 6 seeds", "holds"),
     ("H3", "Per feature: the pentagon returns at INT3", "QAT 5 of 6 seeds, PTQ 6 of 6", "holds"),
     ("H3", "Per tensor: it returns at INT4, equal lengths", "QAT 2 of 6, PTQ 6 of 6 (angles only: 6, 5)", "mixed"),
-    ("H4", "Binary catches up with ternary when sparse", "the gap grows instead, 4 of 4 seeds", "fails"),
-    ("H5", "PTQ removes the least important features first", "absmax: yes; ternary, binary: reversed", "fails"),
+    ("H4", "Binary catches up with ternary when sparse", "gap larger at density 0.055 than 1, 4 of 4 seeds", "fails"),
+    ("H5", "PTQ removes the least important features first", "absmax: yes; per-tensor ternary, binary: reversed", "fails"),
     ("H6", "Quantized training beats PTQ when sparse", "ternary: yes; per-tensor INT3, INT4: reversed", "mixed"),
-    ("H7", "Ternary shrinks where 2 features share 1 dim", "3 of 3 seeds", "holds"),
+    ("H7", "Ternary shrinks where 2 features share 1 dim", "per-tensor, 3 of 3 seeds", "holds"),
 ]
 
 
